@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chief Ambulatory Dept</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main id="login" class="card sempit" hidden>
+  <h1>Chief Ambulatory Dept</h1><p>Masuk sebagai Kepala Poli</p>
+  <form id="fLogin">
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <button>Masuk</button>
+  </form>
+</main>
+<div id="app" hidden>
+  <nav><a href="#dashboard">Dashboard</a><a href="#petugas">Petugas</a><a href="#jadwal">Jam Dokter</a><a href="#laporan">Laporan Laporan</a><button id="keluar">Keluar</button></nav>
+  <main id="isi"></main>
+</div>
+<div id="pesan" role="status" hidden></div>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+</body></html>
