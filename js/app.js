@@ -23,23 +23,12 @@ const formImpor = (jenis, kolom) => `<div class="card"><h2>Impor</h2><p>Salin da
   <textarea id="teks" rows="6" aria-label="Data impor"></textarea><p id="pratinjau"></p><button id="kirim" data-jenis="${jenis}" disabled>Simpan</button></div>`;
 const baris = () => $('#teks').value.split('\n').filter(x => x.trim()).map(x => x.split(x.includes('\t') ? '\t' : ';'));
 
-async function muatPolex() {
-  try {
-    const d = (await api('polex', {})).data, el = $('#polex');
-    if (!el) return;
-    el.innerHTML = `<p><span class="angka">${esc(d.ringkas.total)}</span>kunjungan tahun ini</p>`
-      + tabel(['Bulan','Jumlah'], (d.perBulan || []).map(x => [x.nama, x.total]))
-      + tabel(['Dokter','Jumlah'], (d.perDokter || []).map(x => [x.dokter, x.total]))
-      + tabel(['Penjamin','Jumlah'], (d.perJenis || []).map(x => [x.jenis, x.total]));
-  } catch (x) { if ($('#polex')) $('#polex').textContent = x.message; }
-}
-
 const halaman = {
   laporan() {
     const r = [...(data.bulanan || [])].sort((a, b) => a.bulan.localeCompare(b.bulan));
     return `<h1>Laporan Laporan</h1><div class="card"><h2>Kunjungan bulanan</h2>${tabel(['Bulan','Umum','BPJS','Lain','Total','Exclusive'],
       r.map(x => [x.bulan, x.umum, x.bpjs, x.lain, +x.umum + +x.bpjs + +x.lain, x.poli_exclusive]))}</div>
-      <div class="card"><h2>Poli Exclusive (dari tautan laporan)</h2><div id="polex">Memuat…</div></div>
+      <div id="polex"></div>
       ${formImpor('bulanan', 'bulan (2026-01), umum, BPJS, lain-lain, Poli Exclusive')}`;
   },
   dashboard() {
@@ -72,7 +61,7 @@ function tampil() {
   if (!token || !data) return;
   const nama = halaman[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
   $('#isi').innerHTML = halaman[nama]();
-  if (nama === 'laporan') muatPolex();
+  if (nama === 'laporan') polexAwal();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('aktif', a.hash === '#' + nama));
 }
 
@@ -87,7 +76,8 @@ $('#fLogin').onsubmit = async e => {
 };
 $('#keluar').onclick = keluar;
 addEventListener('hashchange', tampil);
-$('#isi').addEventListener('input', () => {
+$('#isi').addEventListener('input', e => {
+  if (e.target.id !== 'teks') return;
   const r = baris();
   $('#pratinjau').textContent = r.length ? `${r.length} baris terbaca. Contoh: ${r[0].join(' | ')}` : '';
   $('#kirim').disabled = !r.length;

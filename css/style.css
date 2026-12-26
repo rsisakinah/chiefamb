@@ -18,3 +18,9 @@ nav a{color:var(--teks);text-decoration:none;padding:10px}nav a.aktif{color:var(
 td,th{text-align:left;padding:8px;border-bottom:1px solid #21474f;white-space:nowrap}
 #pesan{position:fixed;left:16px;right:16px;bottom:80px;background:var(--warn);color:#231800;padding:12px;border-radius:10px;white-space:pre-line}
 @media(min-width:760px){nav{top:0;bottom:auto;justify-content:center}main#isi{padding-top:84px}}
+select{width:100%;padding:11px;border-radius:9px;border:1px solid #2b555d;background:var(--bg);color:var(--teks);font:inherit}
+.filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.pie-wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.pie{width:140px;height:140px;border-radius:50%}
+i{display:inline-block;width:11px;height:11px;margin-right:8px}.bar{height:12px;min-width:3px;background:var(--aksen);border-radius:6px;margin-bottom:8px}
+.baris{display:block;width:100%;text-align:left;background:none;color:var(--teks);font-weight:400;border-bottom:1px solid #21474f;border-radius:0;padding:8px 0}
+@media print{nav,.filter,.privat,#isi>.card:has(textarea){display:none!important}:root{--bg:#fff;--card:#fff;--teks:#000;--aksen:#0a7d70}*{print-color-adjust:exact}}
