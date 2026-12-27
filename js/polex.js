@@ -35,7 +35,7 @@ async function polexMuat() {
   const el = $('#pHasil'), minta = polexMuat.no = (polexMuat.no || 0) + 1;
   el.textContent = 'Memuat…';
   try {
-    const rows = (await api('polex', { sumber: SUMBER, dari: $('#pDari').value, sampai: $('#pSampai').value })).data;
+    const rows = await api('polex', { sumber: SUMBER, dari: $('#pDari').value, sampai: $('#pSampai').value }).then(j => (INST = j.institusi || {}, j.data));
     if (minta !== polexMuat.no || !el.isConnected) return;
     PX = rows;
     document.querySelectorAll('[data-f]').forEach(s => {
@@ -59,20 +59,12 @@ function polexGambar() {
     + `<div class="card privat"><h2>Data pendaftaran (${rows.length})</h2><p>Ketuk baris untuk membuka nama.</p>${rows.slice(0, 100).map(r =>
       `<button class="baris" data-i="${PX.indexOf(r)}">${esc(r.tgl)} · ••••• · ${esc(r.dokter)} · ${esc(r.jenis)} · ${esc(r.status)}</button>`).join('')}
       ${rows.length > 100 ? '<p>Menampilkan 100 teratas. Persempit filter atau unduh lampiran.</p>' : ''}</div>
-    <div class="privat"><button id="pRekap">Cetak / PDF rekap (tanpa nama)</button> <button id="pLampiran">Lampiran daftar pasien (CSV)</button></div>`;
+    <div class="privat"><button id="pRekap">Cetak / PDF rekap (tanpa nama)</button> <button id="pPdf">Unduh PDF</button> <button id="pXlsx">Unduh Excel</button></div>`;
   document.querySelectorAll('.baris').forEach(b => b.onclick = () => {
     const r = PX[b.dataset.i];
     b.textContent = `${r.tgl} ${r.jam || ''} · ${r.nama} · ${lbl('RM', 'No.')} ${r.rm || '-'} · ${r.dokter} · ${r.jenis} · ${r.status}`;
   });
   $('#pRekap').onclick = () => print();
-  $('#pLampiran').onclick = () => {
-    if (!confirm('Berkas berisi nama pasien dan No RM. Unduh?')) return;
-    const sel = v => `"${String(v ?? '').replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`;
-    const isi = [['Tanggal', 'Jam', 'Nama', lbl('No RM', 'Nomor'), lbl('Baru/Lama', 'Pernah vaksin'), lbl('Penjamin', 'Paket'), lbl('Dokter', 'Vaksin'), 'Status'], ...saring().map(r => [r.tgl, r.jam, r.nama, r.rm, r.sasa, r.jenis, r.dokter, r.status])]
-      .map(b => b.map(sel).join(';')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv' }));
-    a.download = `pasien_${SUMBER}_${$('#pDari').value}_${$('#pSampai').value}.csv`;
-    a.click();
-  };
+  $('#pPdf').onclick = () => unduhData('pdf');
+  $('#pXlsx').onclick = () => unduhData('xlsx');
 }
